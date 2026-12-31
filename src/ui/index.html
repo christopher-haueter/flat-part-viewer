@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat part viewer</title>
+<meta name="description" content="Work sample: open a DXF in the browser, measure it, and approve or reject a suggested quote line.">
+<!-- connect-src 'none' stops the page from sending anything anywhere, so a loaded file cannot leave it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Flat part viewer</h1>
+    <p>Open a DXF, check the measurements, then decide on the quote line.</p>
+  </div>
+  <p id="notice"><strong>Work sample, not for real quoting.</strong> The parts, prices and rates are made up. Built with AI coding agents.</p>
+</header>
+
+<main>
+<section class="band field" aria-label="Drawing and measurements">
+  <div id="picker" role="group" aria-label="Choose a part">
+    <div id="sample-buttons"></div>
+    <label class="file">Open your own .dxf<input id="file" type="file" accept=".dxf"></label>
+    <small>Your file is read in this browser. It is never uploaded.</small>
+  </div>
+  <div class="stage">
+    <div class="view">
+      <p id="file-error" role="alert" hidden></p>
+      <svg id="drawing" role="img" width="100%" height="540"></svg>
+      <ul id="notes"></ul>
+    </div>
+    <div class="facts">
+      <h2 id="part-name" tabindex="-1"></h2>
+      <fieldset id="units">
+        <legend id="units-legend"></legend>
+        <label><input type="radio" name="unit" id="unit-in" value="in"> Inches</label>
+        <label><input type="radio" name="unit" id="unit-mm" value="mm"> Millimetres</label>
+      </fieldset>
+      <div id="problems" role="status"></div>
+      <dl id="measurements"></dl>
+      <p class="aside">Plain geometry, not AI. Line ends closer than 0.05 mm (0.002 in) are joined.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band quote" aria-label="Quote line">
+  <div class="inputs">
+    <h2>What it is made of</h2>
+    <div class="row">
+      <label class="wide">Material<select id="material"></select></label>
+      <label><span id="thickness-label">Thickness</span><input id="thickness" inputmode="decimal" autocomplete="off"></label>
+      <label>Quantity<input id="quantity" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <h2>Made-up rates, change any of them</h2>
+    <div class="row">
+      <label>Material, $ per lb<input id="rate-material" inputmode="decimal" autocomplete="off"></label>
+      <label>Cutting, $ per inch<input id="rate-cut" inputmode="decimal" autocomplete="off"></label>
+      <label>Each pierce, $<input id="rate-pierce" inputmode="decimal" autocomplete="off"></label>
+      <label>Setup per job, $<input id="rate-setup" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <p id="input-error" role="alert" hidden></p>
+  </div>
+
+  <div class="ticket" id="ticket">
+    <h2>Suggested quote line</h2>
+    <p id="status" role="status" tabindex="-1"></p>
+    <div id="line" hidden>
+      <p id="line-description"></p>
+      <p id="line-source"></p>
+      <p id="line-details"></p>
+      <dl id="line-costs"></dl>
+      <div class="actions" id="waiting-actions">
+        <button type="button" id="approve" class="go">Approve</button>
+        <button type="button" id="edit">Edit</button>
+        <button type="button" id="reject">Reject</button>
+      </div>
+      <button type="button" id="reconsider">Look at it again</button>
+    </div>
+    <div id="edit-form" role="group" aria-label="Edit the quote line" hidden>
+      <label>Description<input id="edit-description" maxlength="200" autocomplete="off"></label>
+      <label>Unit price, $<input id="edit-price" inputmode="decimal" autocomplete="off"></label>
+      <p id="edit-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="save-edit" class="go">Save changes</button>
+        <button type="button" id="cancel-edit">Cancel</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band list" aria-label="Quote list">
+  <div class="list-head">
+    <h2>Quote list</h2>
+    <button type="button" id="undo"></button>
+  </div>
+  <p id="list-empty">Nothing approved yet. A line only gets here when a person approves it.</p>
+  <table id="list" hidden>
+    <thead><tr><th>Part</th><th>Quantity</th><th>Unit price</th><th>Line total</th><th></th></tr></thead>
+    <tbody id="list-rows"></tbody>
+    <tfoot><tr><th colspan="3">Total</th><td id="list-total"></td><td></td></tr></tfoot>
+  </table>
+</section>
+</main>
+
+<footer class="band">
+  <h2>What this sample does not do</h2>
+  <ul>
+    <li>It reads lines, arcs, circles and polylines. Anything else in a file is named on the page, and no price is suggested if it could be a cut shape.</li>
+    <li>It reads one flat part per file. It does not lay parts out on a sheet, allow for the width of the cut, or price bending, welding or finishing.</li>
+    <li>The cutting rate is the same for every material and thickness. A real shop's is not.</li>
+    <li>The sample descriptions were written by Claude in advance. The page makes no AI calls, and nothing is saved when you close it.</li>
+  </ul>
+</footer>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
